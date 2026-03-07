@@ -1,8 +1,9 @@
 import React from 'react';
-import { useDomainStore, store } from '../store/pubsub';
+import { store } from '../store/pubsub';
+import { useDomainStore } from '../hooks/useDomainStore';
 import { useUI } from '../context/UIContext';
 import { generateId } from '../utils';
-import { Folder as FolderIcon, Hash, Settings, Plus } from 'lucide-react';
+import { Folder as FolderIcon, Hash, Plus } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
     // DO NOT invoke Object.values inside useDomainStore, as it returns a new array reference every call.
@@ -13,7 +14,7 @@ export const Sidebar: React.FC = () => {
     const folders = Object.values(foldersObj);
     const tags = Object.values(tagsObj);
 
-    const { filters, setFolderFilter } = useUI();
+    const { filters, setFolderFilter, toggleTagFilter } = useUI();
 
     return (
         <div className="flex-col h-full gap-4" style={{ height: '100%', overflowY: 'auto' }}>
@@ -96,11 +97,30 @@ export const Sidebar: React.FC = () => {
                 <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-tertiary)', fontWeight: 600, letterSpacing: '0.05em', padding: '0 8px', marginBottom: '4px' }}>
                     Tags
                 </div>
-                {tags.map(t => (
-                    <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                        <Hash size={14} /> {t.name}
-                    </div>
-                ))}
+                {tags.map(t => {
+                    const isActive = filters.tagIds.includes(t.id);
+                    return (
+                        <button
+                            key={t.id}
+                            onClick={() => toggleTagFilter(t.id)}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                                padding: '4px 8px',
+                                fontSize: '13px',
+                                color: isActive ? 'var(--accent-color)' : 'var(--text-secondary)',
+                                backgroundColor: isActive ? 'var(--bg-active)' : 'transparent',
+                                borderRadius: '4px',
+                                width: '100%',
+                                textAlign: 'left'
+                            }}
+                            className="hover:bg-hover"
+                        >
+                            <Hash size={14} /> {t.name}
+                        </button>
+                    );
+                })}
             </div>
 
             <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', marginTop: '16px' }}>
@@ -122,7 +142,7 @@ export const Sidebar: React.FC = () => {
                     className="hover:bg-hover"
                     title="Scale Test: Inject 1000 Mock Notes"
                 >
-                    <Settings size={16} /> Inject 1000 Notes
+                    {/* <Settings size={16} /> Inject 1000 Notes */}
                 </button>
             </div>
         </div >
